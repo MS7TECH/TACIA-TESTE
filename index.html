@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="cache-control" content="no-cache, must-revalidate, post-check=0, pre-check=0">
+    <meta http-equiv="expires" content="0">
+    <meta http-equiv="pragma" content="no-cache">
+
+    <title>Agendamento | Tacia Carla Hair</title>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        body { background-color: #FFFFFF; font-family: 'Montserrat', sans-serif; background-image: radial-gradient(at 10% 10%, rgba(212, 175, 55, 0.05) 0px, transparent 50%); overflow-x: hidden; }
+        .gold-text { color: #D4AF37; }
+        .gold-bg { background: linear-gradient(135deg, #D4AF37 0%, #F5E6A3 100%); }
+        .clean-card { background-color: #FDFDFD; border: 1px solid rgba(212, 175, 55, 0.15); box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.05); }
+        
+        .form-input-container { position: relative; }
+        .form-input { border: 1px solid rgba(212, 175, 55, 0.2) !important; transition: 0.3s; padding-left: 2.75rem !important; }
+        .form-input:focus { border-color: #D4AF37 !important; box-shadow: 0 0 0 1px #D4AF37 !important; outline: none; }
+        .input-icon { position: absolute; left: 1rem; top: 50%; transform: translateY(-50%); color: #D4AF37; width: 1.1rem; height: 1.1rem; }
+
+        .calendar-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+        .day-box { aspect-ratio: 1; display: flex; align-items: center; justify-content: center; border-radius: 8px; cursor: pointer; transition: 0.2s; border: 1px solid #eee; font-size: 0.85rem; font-weight: 600; }
+        .day-free { background: #f0fdf4; color: #166534; border-color: #bbf7d0; } 
+        .day-busy { background: #fef2f2 !important; color: #991b1b !important; border-color: #fecaca !important; cursor: not-allowed; opacity: 0.5; }
+        .day-selected { background: #D4AF37 !important; color: white !important; border-color: #D4AF37 !important; }
+        .day-special { border: 2px solid #D4AF37 !important; position: relative; }
+        .day-special::after { content: ''; position: absolute; top: 2px; right: 2px; width: 6px; height: 6px; background: #D4AF37; border-radius: 50%; }
+
+        .time-slot { padding: 10px; border: 1px solid #eee; border-radius: 10px; text-align: center; cursor: pointer; font-size: 0.85rem; background: white; transition: 0.2s; }
+        .time-selected { background: #D4AF37; color: white; border-color: #D4AF37; }
+        .occupied { background: #f3f4f6; color: #9ca3af; cursor: not-allowed; text-decoration: line-through; pointer-events: none; }
+        
+        .perfil-img { mask-image: linear-gradient(to right, black 70%, transparent 100%); -webkit-mask-image: linear-gradient(to right, black 70%, transparent 100%); object-fit: cover; object-position: top; }
+        @media (max-width: 1024px) { .perfil-img { mask-image: linear-gradient(to bottom, black 70%, transparent 100%); -webkit-mask-image: linear-gradient(to bottom, black 70%, transparent 100%); height: 350px; width: 100%; } }
+
+        .marquee-container { position: absolute; left: 2.75rem; top: 50%; transform: translateY(-50%); right: 1rem; pointer-events: none; display: flex; align-items: center; }
+    </style>
+</head>
+<body class="p-4 md:p-8 flex flex-col items-center min-h-screen">
+
+    <div class="mb-8 flex flex-col items-center gap-2 text-center">
+        <!-- Logo carregando a imagem logo.png (com fallback em texto caso a imagem não carregue) -->
+        <div class="h-24 md:h-32 flex items-center justify-center px-4 py-2 rounded-2xl shadow-sm">
+            <img src="logo.png" alt="Tacia Carla Hair" class="max-h-full object-contain" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+            <div style="display:none;" class="font-serif text-3xl font-bold gold-text tracking-widest border-2 border-[#D4AF37] px-6 py-2 rounded-2xl">
+                TC <span class="text-xs font-sans font-light tracking-normal block ml-2 text-zinc-800">TACIA CARLA HAIR</span>
+            </div>
+        </div>
+        <p class="text-[10px] gold-text font-bold uppercase tracking-[0.4em] mb-2">Especialista em Cabelos & Mega Hair</p>
+        
+        <div class="flex gap-8 items-center justify-center">
+            <a href="https://www.instagram.com/" target="_blank" class="hover:scale-125 transition-transform duration-300">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#D4AF37" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect>
+                    <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path>
+                    <line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line>
+                </svg>
+            </a>
+            <a href="https://api.whatsapp.com/send?phone=5571987844532" class="hover:scale-125 transition-transform duration-300">
+                <i data-lucide="smartphone" class="text-[#D4AF37]"></i>
+            </a>
+            <a href="#" target="_blank" class="hover:scale-125 transition-transform duration-300">
+                <i data-lucide="map-pin" class="text-[#D4AF37]"></i>
+            </a>
+        </div>
+    </div>
+
+    <main class="w-full max-w-7xl grid grid-cols-1 lg:grid-cols-2 gap-8 items-start">
+        
+        <div class="flex flex-col lg:flex-row gap-6 items-center lg:items-start lg:pr-10">
+            <!-- Imagem de perfil dinâmica utilizando foto1.jpg como padrão inicial -->
+            <img id="carouselImg" src="foto1.jpg" alt="Tacia Carla" class="perfil-img w-full lg:w-1/2 rounded-3xl lg:rounded-none transition-opacity duration-500 opacity-100 h-[450px]">
+            <div class="flex flex-col gap-6 mt-4 lg:mt-20">
+                <h2 class="text-4xl md:text-5xl font-light text-zinc-900 leading-tight text-center lg:text-left">
+                    Sua transformação capilar começa aqui! <span class="font-semibold gold-text"> ✨</span>
+                </h2>
+                <p class="text-zinc-600 text-lg italic border-l-2 border-[#D4AF37] pl-4">"Cabelos impecáveis, autoestima nas alturas."</p>
+            </div>
+        </div>
+
+        <div class="w-full clean-card p-6 md:p-10 rounded-3xl space-y-6">
+            <h3 class="text-xl font-semibold gold-text text-center uppercase tracking-widest mb-6">Solicitar Agendamento</h3>
+
+            <div class="space-y-4">
+                <div class="form-input-container">
+                    <i data-lucide="user" class="input-icon"></i>
+                    <input id="nome" type="text" oninput="this.value = nameMask(this.value)" placeholder="Seu Nome Completo" class="form-input w-full p-4 rounded-xl uppercase text-xs font-bold bg-zinc-50">
+                </div>
+                
+                <div class="form-input-container">
+                    <i data-lucide="smartphone" class="input-icon"></i>
+                    <input id="whatsapp_input" type="tel" maxlength="15" oninput="this.value = phoneMask(this.value)" placeholder="(71) 00000-0000" class="form-input w-full p-4 rounded-xl text-xs font-bold bg-zinc-50">
+                </div>
+                
+                <div class="form-input-container">
+                    <i data-lucide="cake" class="input-icon z-10"></i>
+                    <input id="aniversario_input" type="text" maxlength="5" oninput="this.value = birthdayMask(this.value); toggleMarquee(this.value)" onfocus="document.getElementById('lbl-marquee').style.display='none'" onblur="toggleMarquee(this.value)" class="form-input w-full p-4 rounded-xl text-xs font-bold bg-zinc-50 relative z-0">
+                    
+                    <div id="lbl-marquee" class="marquee-container text-zinc-400 text-xs font-bold">
+                        <marquee scrollamount="2" scrolldelay="30" behavior="scroll" direction="left" class="w-full">
+                            Insira Sua Data de Aniversário (DD/MM) e Concorra a descontos especiais no seu mês! 🎂 [Opcional]
+                        </marquee>
+                    </div>
+                </div>
+            </div>
+
+            <div class="mt-6">
+                <label class="block text-xs font-bold text-zinc-400 uppercase mb-2 flex items-center gap-2">
+                    <i data-lucide="sparkles" class="w-3 h-3 gold-text"></i> Serviços de Cabelo
+                </label>
+                <div id="listaServicos" class="grid grid-cols-1 gap-1 max-h-40 overflow-y-auto border border-zinc-100 rounded-xl p-2 bg-white text-[10px]">
+                    <label class="flex justify-between items-center p-3 hover:bg-zinc-50 border-b border-zinc-100 cursor-pointer">
+                        <div class="flex items-center gap-3">
+                            <input type="checkbox" value="Aplicação de Mega Hair" data-price="150.00" onchange="calcTotal()" class="accent-[#D4AF37] w-4 h-4">
+                            <span class="font-bold text-zinc-800 uppercase text-[10px] tracking-tighter">Aplicação de Mega Hair</span>
+                        </div>
+                        <span class="text-zinc-400 font-bold">R$ 150,00</span>
+                    </label>
+                    <label class="flex justify-between items-center p-3 hover:bg-zinc-50 border-b border-zinc-100 cursor-pointer">
+                        <div class="flex items-center gap-3">
+                            <input type="checkbox" value="Manutenção de Mega Hair" data-price="120.00" onchange="calcTotal()" class="accent-[#D4AF37] w-4 h-4">
+                            <span class="font-bold text-zinc-800 uppercase text-[10px] tracking-tighter">Manutenção de Mega Hair</span>
+                        </div>
+                        <span class="text-zinc-400 font-bold">R$ 120,00</span>
+                    </label>
+                    <label class="flex justify-between items-center p-3 hover:bg-zinc-50 border-b border-zinc-100 cursor-pointer">
+                        <div class="flex items-center gap-3">
+                            <input type="checkbox" value="Hidratação Profunda / Tratamento" data-price="90.00" onchange="calcTotal()" class="accent-[#D4AF37] w-4 h-4">
+                            <span class="font-bold text-zinc-800 uppercase text-[10px] tracking-tighter">Hidratação Profunda / Tratamento</span>
+                        </div>
+                        <span class="text-zinc-400 font-bold">R$ 90,00</span>
+                    </label>
+                    <label class="flex justify-between items-center p-3 hover:bg-zinc-50 border-b border-zinc-100 cursor-pointer">
+                        <div class="flex items-center gap-3">
+                            <input type="checkbox" value="Escova Modelada" data-price="70.00" onchange="calcTotal()" class="accent-[#D4AF37] w-4 h-4">
+                            <span class="font-bold text-zinc-800 uppercase text-[10px] tracking-tighter">Escova Modelada</span>
+                        </div>
+                        <span class="text-zinc-400 font-bold">R$ 70,00</span>
+                    </label>
+                </div>
+                <div class="mt-4">
+                    <div class="p-4 bg-zinc-900 rounded-xl flex justify-between items-center text-white shadow-xl">
+                        <span class="text-zinc-400 font-bold text-xs uppercase">Total:</span>
+                        <span id="totalDisplay" class="text-2xl font-bold gold-text">R$ 0,00</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="pt-4 border-t">
+                <div class="flex items-center justify-between mb-4 px-2">
+                    <button onclick="mudarMes(-1)" class="gold-text p-1 hover:bg-zinc-100 rounded-full transition-all"><i data-lucide="chevron-left" class="w-6 h-6"></i></button>
+                    <label id="mesAnoAtual" class="block text-xs font-bold text-zinc-400 uppercase tracking-widest flex items-center gap-2">
+                        <i data-lucide="calendar" class="w-4 h-4 gold-text"></i> AGOSTO 2026
+                    </label>
+                    <button onclick="mudarMes(1)" class="gold-text p-1 hover:bg-zinc-100 rounded-full transition-all"><i data-lucide="chevron-right" class="w-6 h-6"></i></button>
+                </div>
+                <div id="calendarDays" class="calendar-grid"></div>
+            </div>
+
+            <div id="section-horarios" class="hidden space-y-4 pt-4 border-t border-zinc-100">
+                <label class="block text-xs font-bold text-zinc-400 uppercase text-center tracking-widest flex items-center justify-center gap-2">
+                    <i data-lucide="clock" class="w-4 h-4 gold-text"></i> Horários para <span id="display-date" class="gold-text">--/--</span>
+                </label>
+                <div id="time-slots" class="grid grid-cols-3 gap-2 pb-4"></div>
+
+                <div class="p-5 bg-amber-50 border border-amber-200 rounded-2xl flex flex-col items-center gap-3">
+                    <p class="text-[11px] text-amber-800 font-bold uppercase text-center leading-relaxed">
+                        Para confirmar o agendamento envie um sinal de <span class="text-lg block font-black">R$ 50,00</span>
+                    </p>
+                    <div class="w-full space-y-1">
+                        <span class="text-[9px] text-amber-600 font-bold uppercase block text-center">Chave PIX (Telefone) Tacia Carla</span>
+                        <div class="flex items-center gap-2 bg-white p-3 rounded-xl border border-amber-200">
+                            <i data-lucide="qr-code" class="w-4 h-4 text-amber-600"></i>
+                            <input id="pixKey" type="text" value="71987844532" readonly class="bg-transparent text-center text-xs font-bold text-zinc-700 w-full outline-none">
+                            <button onclick="copyPix()" class="gold-bg text-zinc-900 text-[10px] font-bold px-4 py-2 rounded-lg active:scale-95 transition-all">COPIAR</button>
+                        </div>
+                    </div>
+                </div>
+
+                <button id="btnAgendar" onclick="finalizarAgendamento()" class="w-full bg-[#25D366] text-white font-black py-5 rounded-xl shadow-lg uppercase text-[11px] tracking-widest flex items-center justify-center gap-2 active:scale-95 transition-all">
+                    <i data-lucide="check-circle" class="w-5 h-5"></i> <span id="btnText">Envie o Comprovante Aqui ✨</span>
+                </button>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        let dataSelecionada = null, horaSelecionada = null;
+        let mesVisualizado = new Date();
+
+        function nameMask(v) {
+            return v.replace(/[^a-zA-ZÀ-ÿ\s]/g, "");
+        }
+
+        function phoneMask(v) {
+            v = v.replace(/\D/g, "");
+            if (v.length > 11) v = v.substring(0, 11);
+            v = v.replace(/^(\d{2})(\d)/g, "($1) $2");
+            v = v.replace(/(\d)(\d{4})$/, "$1-$2");
+            return v;
+        }
+
+        function birthdayMask(v) {
+            v = v.replace(/\D/g, "");
+            if (v.length > 4) v = v.substring(0, 4);
+            if (v.length > 2) {
+                v = v.substring(0, 2) + "/" + v.substring(2);
+            }
+            return v;
+        }
+
+        function toggleMarquee(val) {
+            const marquee = document.getElementById('lbl-marquee');
+            if(val.length > 0) {
+                marquee.style.display = 'none';
+            } else {
+                marquee.style.display = 'flex';
+            }
+        }
+
+        function copyPix() {
+            const pixVal = document.getElementById('pixKey').value;
+            navigator.clipboard.writeText(pixVal).then(() => { alert("Chave PIX copiada! ✨"); });
+        }
+
+        function init() {
+            atualizarCalendario();
+            if (window.lucide) lucide.createIcons();
+            
+            let currentImgIndex = 0;
+            // Carrossel atualizado com foto1.jpg, foto2.jpg e foto3.jpg
+            const imagesList = [
+                'foto1.jpg',
+                'foto2.jpg',
+                'foto3.jpg'
+            ];
+            const imgElement = document.getElementById("carouselImg");
+            setInterval(() => {
+                if(imgElement) {
+                    imgElement.classList.replace('opacity-100', 'opacity-0');
+                    setTimeout(() => {
+                        currentImgIndex = (currentImgIndex + 1) % imagesList.length;
+                        imgElement.src = imagesList[currentImgIndex];
+                        imgElement.classList.replace('opacity-0', 'opacity-100');
+                    }, 500);
+                }
+            }, 3500);
+        }
+
+        function mudarMes(direcao) {
+            mesVisualizado.setMonth(mesVisualizado.getMonth() + direcao);
+            document.getElementById('section-horarios').classList.add('hidden');
+            atualizarCalendario();
+        }
+
+        function atualizarCalendario() {
+            const container = document.getElementById('calendarDays');
+            const labelMes = document.getElementById('mesAnoAtual');
+            const mesesNomes = ["Janeiro", "Fevereiro", "Março", "Abril", "Maio", "Junho", "Julho", "Agosto", "Setembro", "Outubro", "Novembro", "Dezembro"];
+            labelMes.innerHTML = `<i data-lucide="calendar" class="w-4 h-4 gold-text"></i> ${mesesNomes[mesVisualizado.getMonth()]} ${mesVisualizado.getFullYear()}`;
+            
+            renderCalendar(mesVisualizado);
+            if (window.lucide) lucide.createIcons();
+        }
+
+        function renderCalendar(dataBase) {
+            const container = document.getElementById('calendarDays');
+            const primeiroDia = new Date(dataBase.getFullYear(), dataBase.getMonth(), 1).getDay();
+            const ultimoDia = new Date(dataBase.getFullYear(), dataBase.getMonth() + 1, 0).getDate();
+            const hoje = new Date(); hoje.setHours(0,0,0,0);
+            container.innerHTML = '';
+            for(let i=0; i<primeiroDia; i++) container.innerHTML += '<div></div>';
+            for(let d=1; d<=ultimoDia; d++) {
+                const dataStr = `${dataBase.getFullYear()}-${String(dataBase.getMonth() + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+                const dataLoop = new Date(dataBase.getFullYear(), dataBase.getMonth(), d);
+                const isPassado = dataLoop < hoje;
+                const box = document.createElement('div');
+                box.className = `day-box ${isPassado ? 'day-busy' : 'day-free'}`;
+                box.innerText = d;
+                if(!isPassado) { 
+                    box.onclick = () => carregarHorarios(box, dataStr); 
+                }
+                container.appendChild(box);
+            }
+        }
+
+        function carregarHorarios(el, data) {
+            document.querySelectorAll('.day-box').forEach(d => d.classList.remove('day-selected'));
+            el.classList.add('day-selected');
+            dataSelecionada = data; horaSelecionada = null;
+            document.getElementById('section-horarios').classList.remove('hidden');
+            document.getElementById('display-date').innerText = data.split('-').reverse().join('/');
+            
+            const slotsDiv = document.getElementById('time-slots'); 
+            slotsDiv.innerHTML = '';
+            
+            const horariosExemplo = ['09:00', '10:30', '13:00', '14:30', '16:00', '17:30'];
+            
+            horariosExemplo.forEach(hFormat => {
+                const btn = document.createElement('div');
+                btn.className = `time-slot hover:gold-text`;
+                btn.innerText = hFormat;
+                btn.onclick = () => {
+                    document.querySelectorAll('.time-slot').forEach(s => s.classList.remove('time-selected'));
+                    btn.classList.add('time-selected'); 
+                    horaSelecionada = hFormat;
+                };
+                slotsDiv.appendChild(btn);
+            });
+            if (window.lucide) lucide.createIcons();
+        }
+
+        function calcTotal() {
+            let t = 0;
+            document.querySelectorAll('input[type="checkbox"]:checked').forEach(c => t += parseFloat(c.dataset.price));
+            document.getElementById('totalDisplay').innerText = `R$ ${t.toFixed(2).replace('.', ',')}`;
+        }
+
+        function finalizarAgendamento() {
+            const n = document.getElementById('nome').value.trim();
+            const z = document.getElementById('whatsapp_input').value; 
+            const anivers = document.getElementById('aniversario_input').value.trim();
+            const svs = Array.from(document.querySelectorAll('input[type="checkbox"]:checked')).map(c => c.value);
+            
+            if(!n || z.length < 14 || !dataSelecionada || !horaSelecionada || svs.length === 0) {
+                return alert("Preencha todos os campos obrigatórios, escolha os serviços e um horário! ✨");
+            }
+            
+            const totalStr = document.getElementById('totalDisplay').innerText;
+            const msg = `Agendamento Tacia Carla Hair ✨\n\nNome: ${n.toUpperCase()}\nData: ${dataSelecionada.split('-').reverse().join('/')}\nHora: ${horaSelecionada}\nServiços: ${svs.join(", ")}\nTotal: ${totalStr}\n\nSegue o meu comprovante com o sinal para garantir o meu agendamento!`;
+            
+            window.location.href = `https://api.whatsapp.com/send?phone=5571987844532&text=${encodeURIComponent(msg)}`;
+        }
+
+        init();
+    </script>
+</body>
+</html>
